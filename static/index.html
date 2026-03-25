@@ -1,0 +1,1949 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Moblio — Cut Your Phone Bill</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-deep: #06060b;
+  --bg: #0c0c14;
+  --bg-surface: #12121e;
+  --bg-elevated: #1a1a2e;
+  --bg-hover: #22223a;
+  --border: #2a2a44;
+  --border-subtle: #1e1e36;
+  --text: #e8e8f0;
+  --text-secondary: #9090b0;
+  --text-muted: #606080;
+  --accent: #7c5cfc;
+  --accent-bright: #9b7fff;
+  --accent-dim: #5a3fd4;
+  --accent-glow: rgba(124, 92, 252, 0.15);
+  --accent-glow-strong: rgba(124, 92, 252, 0.3);
+  --green: #34d399;
+  --green-dim: rgba(52, 211, 153, 0.12);
+  --blue: #60a5fa;
+  --blue-dim: rgba(96, 165, 250, 0.12);
+  --orange: #fb923c;
+  --orange-dim: rgba(251, 146, 60, 0.12);
+  --red: #f87171;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-xs: 6px;
+  --font: 'DM Sans', -apple-system, sans-serif;
+  --mono: 'JetBrains Mono', monospace;
+  --shadow: 0 4px 24px rgba(0,0,0,0.4), 0 1px 3px rgba(0,0,0,0.3);
+  --shadow-lg: 0 8px 40px rgba(0,0,0,0.6), 0 2px 8px rgba(0,0,0,0.4);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font);
+  background: var(--bg-deep);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* === AMBIENT BACKGROUND === */
+body::before {
+  content: '';
+  position: fixed;
+  top: -40%; left: -20%;
+  width: 80vw; height: 80vw;
+  background: radial-gradient(circle, rgba(124,92,252,0.06) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+body::after {
+  content: '';
+  position: fixed;
+  bottom: -30%; right: -10%;
+  width: 60vw; height: 60vw;
+  background: radial-gradient(circle, rgba(52,211,153,0.04) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* === LAYOUT === */
+.app { position: relative; z-index: 1; }
+
+.header {
+  padding: 20px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border-subtle);
+  backdrop-filter: blur(12px);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(6,6,11,0.85);
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo-icon {
+  width: 32px; height: 32px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-bright));
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 14px;
+  color: white;
+  box-shadow: 0 0 20px var(--accent-glow-strong);
+}
+
+.logo-text {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  background: linear-gradient(135deg, var(--text) 60%, var(--accent-bright));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.header-tag {
+  font-size: 11px;
+  font-family: var(--mono);
+  color: var(--accent-bright);
+  background: var(--accent-glow);
+  padding: 4px 10px;
+  border-radius: 20px;
+  border: 1px solid rgba(124,92,252,0.2);
+}
+
+/* === MAIN CONTAINER === */
+.main {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 40px 24px 80px;
+}
+
+/* === HERO === */
+.hero {
+  text-align: center;
+  margin-bottom: 48px;
+  animation: fadeUp 0.6s ease;
+}
+
+.hero h1 {
+  font-size: clamp(28px, 5vw, 42px);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.15;
+  margin-bottom: 12px;
+}
+
+.hero h1 span {
+  background: linear-gradient(135deg, var(--accent-bright), var(--green));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.hero p {
+  color: var(--text-secondary);
+  font-size: 16px;
+  max-width: 480px;
+  margin: 0 auto;
+  line-height: 1.6;
+}
+
+/* === SECTION PANELS === */
+.panel {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  padding: 32px;
+  margin-bottom: 24px;
+  box-shadow: var(--shadow);
+  animation: fadeUp 0.5s ease backwards;
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 28px;
+}
+
+.panel-number {
+  width: 28px; height: 28px;
+  background: var(--accent-glow);
+  border: 1px solid rgba(124,92,252,0.25);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent-bright);
+  font-family: var(--mono);
+}
+
+.panel-title {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+/* === FORM ELEMENTS === */
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-group.full { grid-column: 1 / -1; }
+
+.form-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.form-input, .form-select {
+  padding: 12px 14px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 14px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  outline: none;
+  width: 100%;
+}
+
+.form-input:focus, .form-select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+
+.form-select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%239090b0' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 36px;
+  cursor: pointer;
+}
+
+.form-select option { background: var(--bg-surface); }
+
+/* Currency input wrapper */
+.currency-wrap {
+  position: relative;
+}
+.currency-wrap::before {
+  content: '$';
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  font-size: 14px;
+  pointer-events: none;
+}
+.currency-wrap .form-input {
+  padding-left: 28px;
+}
+
+/* === LINE SELECTOR === */
+.line-selector {
+  display: flex;
+  gap: 6px;
+}
+
+.line-btn {
+  width: 42px; height: 42px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  font-family: var(--font);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: grid;
+  place-items: center;
+}
+
+.line-btn:hover { border-color: var(--accent); color: var(--text); }
+.line-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
+  box-shadow: 0 0 16px var(--accent-glow-strong);
+}
+
+/* === TOGGLE === */
+.toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.toggle-row:last-child { border-bottom: none; }
+
+.toggle-label {
+  font-size: 14px;
+  color: var(--text);
+}
+
+.toggle-label small {
+  display: block;
+  color: var(--text-muted);
+  font-size: 12px;
+  margin-top: 2px;
+}
+
+.toggle {
+  width: 44px; height: 24px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  cursor: pointer;
+  position: relative;
+  transition: all 0.25s;
+  flex-shrink: 0;
+}
+
+.toggle::after {
+  content: '';
+  width: 18px; height: 18px;
+  background: var(--text-muted);
+  border-radius: 50%;
+  position: absolute;
+  top: 2px; left: 2px;
+  transition: all 0.25s;
+}
+
+.toggle.active {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.toggle.active::after {
+  left: 22px;
+  background: white;
+}
+
+/* === DATA USAGE PER LINE === */
+.line-usage-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.line-usage-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  background: var(--bg);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  animation: fadeUp 0.3s ease backwards;
+}
+
+.line-usage-label {
+  font-size: 13px;
+  color: var(--text-secondary);
+  min-width: 60px;
+  font-weight: 500;
+}
+
+.usage-pills {
+  display: flex;
+  gap: 4px;
+}
+
+.usage-pill {
+  padding: 5px 14px;
+  font-size: 12px;
+  font-weight: 500;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-family: var(--font);
+  transition: all 0.2s;
+}
+
+.usage-pill:hover { border-color: var(--accent); color: var(--text-secondary); }
+.usage-pill.active {
+  background: var(--accent-glow);
+  border-color: var(--accent);
+  color: var(--accent-bright);
+}
+
+/* === FINANCING FIELDS === */
+.financing-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 16px;
+  background: var(--bg);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  animation: fadeUp 0.3s ease;
+}
+
+/* === NETWORK CHECKBOXES === */
+.network-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.net-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.2s;
+  font-size: 13px;
+  color: var(--text-secondary);
+  user-select: none;
+}
+
+.net-check:hover { border-color: var(--accent); }
+
+.net-check.active {
+  border-color: var(--accent);
+  background: var(--accent-glow);
+  color: var(--accent-bright);
+}
+
+.net-check input { display: none; }
+
+.check-box {
+  width: 16px; height: 16px;
+  border: 1.5px solid var(--border);
+  border-radius: 4px;
+  display: grid;
+  place-items: center;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+
+.net-check.active .check-box {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.net-check.active .check-box::after {
+  content: '✓';
+  font-size: 10px;
+  color: white;
+  font-weight: 700;
+}
+
+/* === SUBMIT BUTTON === */
+.submit-wrap {
+  margin-top: 28px;
+  display: flex;
+  justify-content: center;
+}
+
+.submit-btn {
+  padding: 14px 48px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-dim));
+  border: 1px solid rgba(124,92,252,0.4);
+  border-radius: var(--radius-sm);
+  color: white;
+  font-family: var(--font);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s;
+  box-shadow: 0 0 24px var(--accent-glow-strong);
+  letter-spacing: -0.01em;
+}
+
+.submit-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 0 36px var(--accent-glow-strong), 0 4px 16px rgba(0,0,0,0.3);
+}
+
+.submit-btn:active { transform: translateY(0); }
+
+/* === TASK DASHBOARD === */
+.task-dashboard {
+  display: none;
+}
+
+.task-dashboard.visible { display: block; }
+
+.task-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.task-item {
+  display: grid;
+  grid-template-columns: 24px 1fr auto auto;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+  background: var(--bg);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  transition: border-color 0.3s, background 0.3s;
+}
+
+.task-item.running {
+  border-color: rgba(96,165,250,0.3);
+  background: var(--blue-dim);
+}
+
+.task-item.complete {
+  border-color: rgba(52,211,153,0.3);
+  background: var(--green-dim);
+}
+
+.task-icon {
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  transition: all 0.3s;
+}
+
+.task-item.queued .task-icon {
+  background: var(--bg-elevated);
+  border: 1.5px solid var(--border);
+  color: var(--text-muted);
+}
+
+.task-item.running .task-icon {
+  background: var(--blue-dim);
+  border: 1.5px solid var(--blue);
+  color: var(--blue);
+  animation: pulse 1.5s ease infinite;
+}
+
+.task-item.complete .task-icon {
+  background: var(--green-dim);
+  border: 1.5px solid var(--green);
+  color: var(--green);
+}
+
+.task-info { min-width: 0; }
+
+.task-name {
+  font-size: 13px;
+  font-weight: 500;
+  margin-bottom: 6px;
+}
+
+.task-bar-track {
+  height: 4px;
+  background: var(--bg-elevated);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.task-bar-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 2px;
+  transition: width 0.3s linear;
+}
+
+.task-item.running .task-bar-fill { background: var(--blue); }
+.task-item.complete .task-bar-fill { background: var(--green); width: 100% !important; }
+
+.task-status {
+  font-size: 11px;
+  font-family: var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+
+.task-item.queued .task-status { color: var(--text-muted); }
+.task-item.running .task-status { color: var(--blue); }
+.task-item.complete .task-status { color: var(--green); }
+
+.task-time {
+  font-size: 11px;
+  font-family: var(--mono);
+  color: var(--text-muted);
+  white-space: nowrap;
+  min-width: 40px;
+  text-align: right;
+}
+
+/* === RESULTS === */
+.results-section {
+  display: none;
+}
+
+.results-section.visible {
+  display: block;
+  animation: fadeUp 0.6s ease;
+}
+
+/* Summary stats row */
+.results-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 14px;
+  margin-bottom: 28px;
+}
+
+.stat-card {
+  background: var(--bg);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 18px;
+  text-align: center;
+}
+
+.stat-card.accent-card {
+  border-color: var(--accent);
+  background: var(--accent-glow);
+}
+
+.stat-label {
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.stat-card.accent-card .stat-label { color: var(--accent-bright); }
+
+.stat-value {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  font-family: var(--mono);
+}
+
+.stat-value.green { color: var(--green); }
+
+.stat-sub {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 3px;
+}
+
+/* === PLAN CARDS GRID === */
+.plan-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.plan-card {
+  background: var(--bg);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: border-color 0.2s, transform 0.2s;
+}
+
+.plan-card:hover {
+  border-color: var(--border);
+  transform: translateY(-2px);
+}
+
+.plan-card.best-match {
+  border-color: var(--accent);
+  box-shadow: 0 0 28px var(--accent-glow);
+}
+
+.plan-card.next-best {
+  border-color: rgba(52,211,153,0.35);
+}
+
+/* Card badge */
+.plan-card-badge {
+  padding: 8px 16px;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.plan-card.best-match .plan-card-badge {
+  background: var(--accent);
+  color: white;
+}
+
+.plan-card.next-best .plan-card-badge {
+  background: var(--green-dim);
+  color: var(--green);
+  border-bottom: 1px solid rgba(52,211,153,0.2);
+}
+
+.plan-card-badge.empty {
+  display: none;
+}
+
+/* Card body */
+.plan-card-body {
+  padding: 24px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Carrier header */
+.plan-carrier-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.carrier-icon {
+  width: 40px; height: 40px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 16px;
+  color: white;
+  flex-shrink: 0;
+}
+
+.carrier-icon.verizon { background: #cd040b; }
+.carrier-icon.t-mobile { background: #e20074; }
+.carrier-icon.att { background: #009fdb; }
+.carrier-icon.visible { background: #1b1464; }
+.carrier-icon.usmobile { background: #0a0a23; }
+.carrier-icon.mint { background: #00b050; }
+.carrier-icon.cricket { background: #6ab344; }
+.carrier-icon.metro { background: #46196e; }
+.carrier-icon.default { background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text-muted); }
+
+.carrier-info { min-width: 0; }
+
+.carrier-name {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.plan-name-label {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-top: 1px;
+}
+
+/* Pricing */
+.plan-price {
+  margin-bottom: 4px;
+}
+
+.plan-price-amount {
+  font-size: 38px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.plan-card.best-match .plan-price-amount { color: var(--accent-bright); }
+
+.plan-price-period {
+  font-size: 14px;
+  color: var(--text-secondary);
+  font-weight: 400;
+}
+
+.plan-price-note {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: 16px;
+  line-height: 1.4;
+}
+
+/* Features list */
+.plan-features {
+  list-style: none;
+  margin-bottom: 18px;
+  flex: 1;
+}
+
+.plan-features li {
+  position: relative;
+  padding-left: 16px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  margin-bottom: 8px;
+}
+
+.plan-features li::before {
+  content: '•';
+  position: absolute;
+  left: 0;
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+.plan-features li strong {
+  color: var(--text);
+  font-weight: 500;
+}
+
+/* Incentives */
+.plan-incentives {
+  border-top: 1px dashed var(--border);
+  padding-top: 14px;
+  margin-bottom: 18px;
+}
+
+.incentive-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.incentive-row:last-child { margin-bottom: 0; }
+
+.incentive-icon {
+  width: 28px; height: 28px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  flex-shrink: 0;
+  color: var(--text-muted);
+}
+
+.incentive-text {
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+/* View Details button */
+.plan-details-btn {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.2s;
+  margin-top: auto;
+}
+
+.plan-details-btn:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
+}
+
+.plan-card.best-match .plan-details-btn {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
+}
+
+.plan-card.best-match .plan-details-btn:hover {
+  background: var(--accent-bright);
+  border-color: var(--accent-bright);
+}
+
+/* Savings tag */
+.savings-tag {
+  display: inline-block;
+  background: var(--green-dim);
+  border: 1px solid rgba(52,211,153,0.25);
+  color: var(--green);
+  padding: 2px 8px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  font-family: var(--mono);
+  margin-left: 6px;
+}
+
+/* === ANIMATIONS === */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+/* === UPLOAD ZONE === */
+.upload-section {
+  margin-bottom: 32px;
+  animation: fadeUp 0.5s ease backwards;
+  animation-delay: 0.05s;
+}
+
+.upload-or {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 24px 0;
+}
+
+.upload-or-line {
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.upload-or-text {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+.upload-zone {
+  border: 2px dashed var(--border);
+  border-radius: var(--radius);
+  padding: 40px 24px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s;
+  background: var(--bg-surface);
+  position: relative;
+}
+
+.upload-zone:hover {
+  border-color: var(--accent);
+  background: var(--accent-glow);
+}
+
+.upload-zone.dragover {
+  border-color: var(--accent-bright);
+  background: var(--accent-glow-strong);
+  transform: scale(1.01);
+}
+
+.upload-zone.has-file {
+  border-color: var(--green);
+  border-style: solid;
+  background: var(--green-dim);
+}
+
+.upload-zone input[type="file"] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.upload-icon {
+  width: 48px; height: 48px;
+  margin: 0 auto 14px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  transition: all 0.3s;
+}
+
+.upload-zone:hover .upload-icon {
+  background: var(--accent-glow);
+  border-color: var(--accent);
+}
+
+.upload-zone.has-file .upload-icon {
+  background: var(--green-dim);
+  border-color: var(--green);
+}
+
+.upload-title {
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 6px;
+  letter-spacing: -0.01em;
+}
+
+.upload-sub {
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.upload-file-info {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 10px 16px;
+  background: var(--bg);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+}
+
+.upload-zone.has-file .upload-file-info { display: flex; }
+
+.upload-file-name {
+  font-size: 13px;
+  font-family: var(--mono);
+  color: var(--text);
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.upload-file-size {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-family: var(--mono);
+}
+
+.upload-remove {
+  width: 22px; height: 22px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  color: var(--text-muted);
+  font-size: 12px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: all 0.2s;
+  position: relative;
+  z-index: 2;
+}
+
+.upload-remove:hover {
+  background: var(--red);
+  border-color: var(--red);
+  color: white;
+}
+
+.upload-analyzing {
+  display: none;
+  margin-top: 14px;
+  padding: 12px 16px;
+  background: var(--blue-dim);
+  border: 1px solid rgba(96,165,250,0.25);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  color: var(--blue);
+  animation: pulse 1.5s ease infinite;
+}
+
+.upload-analyzing.visible { display: block; }
+
+.upload-results {
+  display: none;
+  margin-top: 14px;
+}
+
+.upload-results.visible { display: block; }
+
+.extracted-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.extracted-field {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  background: var(--bg);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xs);
+  font-size: 13px;
+}
+
+.extracted-field-label { color: var(--text-secondary); }
+.extracted-field-value { font-weight: 600; font-family: var(--mono); color: var(--green); }
+
+.upload-apply-btn {
+  margin-top: 14px;
+  width: 100%;
+  padding: 12px;
+  background: var(--green-dim);
+  border: 1px solid rgba(52,211,153,0.3);
+  border-radius: var(--radius-sm);
+  color: var(--green);
+  font-family: var(--font);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.upload-apply-btn:hover {
+  background: rgba(52,211,153,0.2);
+  border-color: var(--green);
+}
+
+/* === RESPONSIVE === */
+@media (max-width: 900px) {
+  .plan-cards-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 640px) {
+  .header { padding: 16px; }
+  .main { padding: 24px 16px 60px; }
+  .panel { padding: 20px; }
+  .form-grid { grid-template-columns: 1fr; }
+  .results-stats { grid-template-columns: 1fr; }
+  .plan-cards-grid { grid-template-columns: 1fr; }
+  .financing-fields { grid-template-columns: 1fr; }
+  .task-item { grid-template-columns: 24px 1fr auto; }
+  .task-time { display: none; }
+  .plan-price-amount { font-size: 32px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="header">
+    <div class="logo">
+      <div class="logo-icon">M</div>
+      <div class="logo-text">Moblio</div>
+    </div>
+    <div class="header-tag">v2.0 — always on</div>
+  </header>
+
+  <main class="main">
+    <div class="hero">
+      <h1>Stop overpaying for <span>your phone bill</span></h1>
+      <p>Enter your current plan details. We'll run parallel searches across carriers and MVNOs to find your best option.</p>
+    </div>
+
+    <!-- === UPLOAD BILL === -->
+    <div class="panel upload-section" id="upload-panel">
+      <div class="panel-header">
+        <div class="panel-number">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        </div>
+        <div class="panel-title">Upload Your Bill</div>
+      </div>
+
+      <div class="upload-zone" id="upload-zone">
+        <input type="file" id="bill-upload" accept=".pdf,.png,.jpg,.jpeg,.webp,.csv,.txt">
+        <div class="upload-icon">&#128196;</div>
+        <div class="upload-title">Drop your phone bill here</div>
+        <div class="upload-sub">PDF, image, or CSV — we'll extract your plan details automatically</div>
+        <div class="upload-file-info">
+          <span class="upload-file-name" id="upload-file-name"></span>
+          <span class="upload-file-size" id="upload-file-size"></span>
+          <button type="button" class="upload-remove" id="upload-remove">&times;</button>
+        </div>
+      </div>
+
+      <div class="upload-analyzing" id="upload-analyzing">Analyzing your bill...</div>
+
+      <div class="upload-results" id="upload-results">
+        <div class="extracted-fields" id="extracted-fields"></div>
+        <button type="button" class="upload-apply-btn" id="upload-apply-btn">Apply to form &amp; analyze</button>
+      </div>
+    </div>
+
+    <div class="upload-or">
+      <div class="upload-or-line"></div>
+      <div class="upload-or-text">or fill in manually</div>
+      <div class="upload-or-line"></div>
+    </div>
+
+    <!-- === INTAKE FORM === -->
+    <div class="panel" id="form-panel" style="animation-delay:0.1s">
+      <div class="panel-header">
+        <div class="panel-number">1</div>
+        <div class="panel-title">Your Current Plan</div>
+      </div>
+
+      <form id="bill-form" autocomplete="off">
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Current Carrier</label>
+            <select class="form-select" id="carrier" required>
+              <option value="" disabled selected>Select carrier</option>
+              <option>Verizon</option>
+              <option>AT&T</option>
+              <option>T-Mobile</option>
+              <option>US Cellular</option>
+              <option>Other</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Monthly Total</label>
+            <div class="currency-wrap">
+              <input class="form-input" type="number" id="monthly-total" placeholder="182" min="0" step="0.01" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Number of Lines</label>
+            <div class="line-selector" id="line-selector">
+              <button type="button" class="line-btn" data-val="1">1</button>
+              <button type="button" class="line-btn" data-val="2">2</button>
+              <button type="button" class="line-btn active" data-val="3">3</button>
+              <button type="button" class="line-btn" data-val="4">4</button>
+              <button type="button" class="line-btn" data-val="5">5</button>
+              <button type="button" class="line-btn" data-val="6">6</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Preferred Network</label>
+            <div class="network-checks" id="network-checks">
+              <label class="net-check" data-net="verizon">
+                <span class="check-box"></span> Verizon
+              </label>
+              <label class="net-check" data-net="tmobile">
+                <span class="check-box"></span> T-Mobile
+              </label>
+              <label class="net-check" data-net="att">
+                <span class="check-box"></span> AT&T
+              </label>
+              <label class="net-check" data-net="none">
+                <span class="check-box"></span> No pref
+              </label>
+            </div>
+          </div>
+
+          <div class="form-group full">
+            <label class="form-label">Data Usage Per Line</label>
+            <div class="line-usage-grid" id="line-usage-grid">
+              <!-- Dynamically generated -->
+            </div>
+          </div>
+
+          <div class="form-group full">
+            <div class="toggle-row">
+              <div class="toggle-label">Hotspot needed<small>Use your phone as a WiFi hotspot</small></div>
+              <div class="toggle" id="toggle-hotspot" data-field="hotspot"></div>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-label">International calling/texting<small>Calls or texts outside the US</small></div>
+              <div class="toggle" id="toggle-intl" data-field="international"></div>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-label">Device financing<small>Are you making monthly payments on a phone?</small></div>
+              <div class="toggle" id="toggle-financing" data-field="financing"></div>
+            </div>
+          </div>
+
+          <div class="form-group full" id="financing-detail" style="display:none">
+            <div class="financing-fields">
+              <div class="form-group">
+                <label class="form-label">Monthly Device Payment</label>
+                <div class="currency-wrap">
+                  <input class="form-input" type="number" id="device-payment" placeholder="28" min="0" step="0.01">
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Remaining Balance</label>
+                <div class="currency-wrap">
+                  <input class="form-input" type="number" id="device-balance" placeholder="340" min="0" step="0.01">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="submit-wrap">
+          <button type="submit" class="submit-btn">Analyze My Bill</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- === TASK DASHBOARD === -->
+    <div class="panel task-dashboard" id="task-panel" style="animation-delay:0.15s">
+      <div class="panel-header">
+        <div class="panel-number">2</div>
+        <div class="panel-title">Running Analysis</div>
+      </div>
+
+      <div class="task-list" id="task-list">
+        <div class="task-item queued" data-task="0">
+          <div class="task-icon">●</div>
+          <div class="task-info">
+            <div class="task-name">Analyzing current plan</div>
+            <div class="task-bar-track"><div class="task-bar-fill"></div></div>
+          </div>
+          <div class="task-status">queued</div>
+          <div class="task-time">—</div>
+        </div>
+        <div class="task-item queued" data-task="1">
+          <div class="task-icon">●</div>
+          <div class="task-info">
+            <div class="task-name">Searching major carriers</div>
+            <div class="task-bar-track"><div class="task-bar-fill"></div></div>
+          </div>
+          <div class="task-status">queued</div>
+          <div class="task-time">—</div>
+        </div>
+        <div class="task-item queued" data-task="2">
+          <div class="task-icon">●</div>
+          <div class="task-info">
+            <div class="task-name">Searching MVNOs</div>
+            <div class="task-bar-track"><div class="task-bar-fill"></div></div>
+          </div>
+          <div class="task-status">queued</div>
+          <div class="task-time">—</div>
+        </div>
+        <div class="task-item queued" data-task="3">
+          <div class="task-icon">●</div>
+          <div class="task-info">
+            <div class="task-name">Calculating savings</div>
+            <div class="task-bar-track"><div class="task-bar-fill"></div></div>
+          </div>
+          <div class="task-status">queued</div>
+          <div class="task-time">—</div>
+        </div>
+        <div class="task-item queued" data-task="4">
+          <div class="task-icon">●</div>
+          <div class="task-info">
+            <div class="task-name">Generating recommendations</div>
+            <div class="task-bar-track"><div class="task-bar-fill"></div></div>
+          </div>
+          <div class="task-status">queued</div>
+          <div class="task-time">—</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- === RESULTS === -->
+    <div class="results-section" id="results-section">
+      <div class="panel" style="animation-delay:0.2s">
+        <div class="panel-header">
+          <div class="panel-number">3</div>
+          <div class="panel-title">Results</div>
+        </div>
+
+        <div class="results-stats" id="results-stats">
+          <!-- Dynamically filled -->
+        </div>
+
+        <div class="plan-cards-grid" id="plan-cards-grid">
+          <!-- Dynamically filled -->
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+<script>
+// === STATE ===
+const state = {
+  lines: 3,
+  lineUsage: [2, 2, 1], // 0=light, 1=moderate, 2=heavy
+  hotspot: false,
+  international: false,
+  financing: false,
+  networks: new Set(),
+  uploadedFile: null,
+  extractedData: null,
+};
+
+// === BILL UPLOAD ===
+const uploadZone = document.getElementById('upload-zone');
+const uploadInput = document.getElementById('bill-upload');
+const uploadFileName = document.getElementById('upload-file-name');
+const uploadFileSize = document.getElementById('upload-file-size');
+const uploadRemove = document.getElementById('upload-remove');
+const uploadAnalyzing = document.getElementById('upload-analyzing');
+const uploadResults = document.getElementById('upload-results');
+const extractedFields = document.getElementById('extracted-fields');
+const uploadApplyBtn = document.getElementById('upload-apply-btn');
+
+function formatFileSize(bytes) {
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+  return (bytes / 1048576).toFixed(1) + ' MB';
+}
+
+function simulateBillExtraction(file) {
+  // Simulate extracting data from a bill. In production, this would call
+  // an OCR/AI endpoint. Here we generate plausible data based on file name.
+  const name = file.name.toLowerCase();
+  let carrier = 'Verizon';
+  if (name.includes('att') || name.includes('at&t')) carrier = 'AT&T';
+  else if (name.includes('tmobile') || name.includes('t-mobile')) carrier = 'T-Mobile';
+  else if (name.includes('us cellular') || name.includes('uscellular')) carrier = 'US Cellular';
+
+  const totals = [142, 156, 168, 178, 182, 195, 210, 225];
+  const monthlyTotal = totals[Math.floor(Math.random() * totals.length)];
+  const lines = Math.floor(Math.random() * 3) + 2; // 2-4
+  const devicePayment = Math.random() > 0.4 ? [24, 28, 31, 36][Math.floor(Math.random() * 4)] : 0;
+  const balance = devicePayment > 0 ? devicePayment * (Math.floor(Math.random() * 12) + 4) : 0;
+
+  return {
+    carrier,
+    monthlyTotal,
+    lines,
+    devicePayment,
+    deviceBalance: balance,
+    hotspot: Math.random() > 0.5,
+    dataUsage: Array.from({length: lines}, () => Math.floor(Math.random() * 3)),
+  };
+}
+
+function handleFileSelect(file) {
+  if (!file) return;
+  const maxSize = 20 * 1024 * 1024; // 20MB
+  if (file.size > maxSize) {
+    alert('File too large. Maximum size is 20MB.');
+    return;
+  }
+
+  state.uploadedFile = file;
+  uploadZone.classList.add('has-file');
+  uploadFileName.textContent = file.name;
+  uploadFileSize.textContent = formatFileSize(file.size);
+  uploadResults.classList.remove('visible');
+
+  // Simulate analysis
+  uploadAnalyzing.classList.add('visible');
+  const delay = 1500 + Math.random() * 1500;
+  setTimeout(() => {
+    uploadAnalyzing.classList.remove('visible');
+    const data = simulateBillExtraction(file);
+    state.extractedData = data;
+    showExtractedData(data);
+  }, delay);
+}
+
+function showExtractedData(data) {
+  const usageLabels = ['Light', 'Moderate', 'Heavy'];
+  const fields = [
+    ['Carrier', data.carrier],
+    ['Monthly Total', '$' + data.monthlyTotal],
+    ['Lines', data.lines],
+    ['Hotspot', data.hotspot ? 'Yes' : 'No'],
+  ];
+  if (data.devicePayment > 0) {
+    fields.push(['Device Payment', '$' + data.devicePayment + '/mo']);
+    fields.push(['Remaining Balance', '$' + data.deviceBalance]);
+  }
+  data.dataUsage.forEach((u, i) => {
+    fields.push(['Line ' + (i + 1) + ' Usage', usageLabels[u]]);
+  });
+
+  extractedFields.innerHTML = fields.map(([label, value]) => `
+    <div class="extracted-field">
+      <span class="extracted-field-label">${label}</span>
+      <span class="extracted-field-value">${value}</span>
+    </div>
+  `).join('');
+
+  uploadResults.classList.add('visible');
+}
+
+function clearUpload() {
+  state.uploadedFile = null;
+  state.extractedData = null;
+  uploadZone.classList.remove('has-file');
+  uploadInput.value = '';
+  uploadFileName.textContent = '';
+  uploadFileSize.textContent = '';
+  uploadAnalyzing.classList.remove('visible');
+  uploadResults.classList.remove('visible');
+}
+
+uploadInput.addEventListener('change', (e) => {
+  handleFileSelect(e.target.files[0]);
+});
+
+uploadRemove.addEventListener('click', (e) => {
+  e.stopPropagation();
+  e.preventDefault();
+  clearUpload();
+});
+
+// Drag and drop
+uploadZone.addEventListener('dragover', (e) => {
+  e.preventDefault();
+  uploadZone.classList.add('dragover');
+});
+uploadZone.addEventListener('dragleave', () => {
+  uploadZone.classList.remove('dragover');
+});
+uploadZone.addEventListener('drop', (e) => {
+  e.preventDefault();
+  uploadZone.classList.remove('dragover');
+  if (e.dataTransfer.files.length) handleFileSelect(e.dataTransfer.files[0]);
+});
+
+// Apply extracted data to form and run analysis
+uploadApplyBtn.addEventListener('click', () => {
+  const data = state.extractedData;
+  if (!data) return;
+
+  // Fill the form
+  const carrierSelect = document.getElementById('carrier');
+  for (const opt of carrierSelect.options) {
+    if (opt.textContent === data.carrier) { carrierSelect.value = opt.value; break; }
+  }
+  document.getElementById('monthly-total').value = data.monthlyTotal;
+
+  // Set lines
+  state.lines = data.lines;
+  lineSelector.querySelectorAll('.line-btn').forEach(b => {
+    b.classList.toggle('active', parseInt(b.dataset.val) === data.lines);
+  });
+
+  // Set usage
+  state.lineUsage = [...data.dataUsage];
+  renderLineUsage();
+
+  // Set hotspot
+  state.hotspot = data.hotspot;
+  const hotspotToggle = document.getElementById('toggle-hotspot');
+  hotspotToggle.classList.toggle('active', data.hotspot);
+
+  // Set financing
+  if (data.devicePayment > 0) {
+    state.financing = true;
+    document.getElementById('toggle-financing').classList.add('active');
+    document.getElementById('financing-detail').style.display = 'block';
+    document.getElementById('device-payment').value = data.devicePayment;
+    document.getElementById('device-balance').value = data.deviceBalance;
+  }
+
+  // Scroll to form briefly, then auto-submit
+  document.getElementById('form-panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  setTimeout(() => {
+    document.getElementById('bill-form').dispatchEvent(new Event('submit'));
+  }, 600);
+});
+
+// === LINE SELECTOR ===
+const lineSelector = document.getElementById('line-selector');
+const lineUsageGrid = document.getElementById('line-usage-grid');
+
+function renderLineUsage() {
+  lineUsageGrid.innerHTML = '';
+  state.lineUsage = state.lineUsage.slice(0, state.lines);
+  while (state.lineUsage.length < state.lines) state.lineUsage.push(1);
+
+  for (let i = 0; i < state.lines; i++) {
+    const row = document.createElement('div');
+    row.className = 'line-usage-row';
+    row.style.animationDelay = `${i * 0.05}s`;
+    const labels = ['Light', 'Moderate', 'Heavy'];
+    row.innerHTML = `
+      <span class="line-usage-label">Line ${i + 1}</span>
+      <div class="usage-pills">
+        ${labels.map((l, idx) => `<button type="button" class="usage-pill${state.lineUsage[i] === idx ? ' active' : ''}" data-line="${i}" data-usage="${idx}">${l}</button>`).join('')}
+      </div>
+    `;
+    lineUsageGrid.appendChild(row);
+  }
+}
+
+lineSelector.addEventListener('click', (e) => {
+  const btn = e.target.closest('.line-btn');
+  if (!btn) return;
+  lineSelector.querySelectorAll('.line-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  state.lines = parseInt(btn.dataset.val);
+  renderLineUsage();
+});
+
+lineUsageGrid.addEventListener('click', (e) => {
+  const pill = e.target.closest('.usage-pill');
+  if (!pill) return;
+  const line = parseInt(pill.dataset.line);
+  const usage = parseInt(pill.dataset.usage);
+  state.lineUsage[line] = usage;
+  pill.closest('.usage-pills').querySelectorAll('.usage-pill').forEach(p => p.classList.remove('active'));
+  pill.classList.add('active');
+});
+
+renderLineUsage();
+
+// === TOGGLES ===
+document.querySelectorAll('.toggle').forEach(tog => {
+  tog.addEventListener('click', () => {
+    tog.classList.toggle('active');
+    const field = tog.dataset.field;
+    state[field] = tog.classList.contains('active');
+
+    if (field === 'financing') {
+      document.getElementById('financing-detail').style.display = state.financing ? 'block' : 'none';
+    }
+  });
+});
+
+// === NETWORK CHECKS ===
+document.getElementById('network-checks').addEventListener('click', (e) => {
+  const check = e.target.closest('.net-check');
+  if (!check) return;
+  const net = check.dataset.net;
+  check.classList.toggle('active');
+  if (check.classList.contains('active')) {
+    if (net === 'none') {
+      state.networks.clear();
+      document.querySelectorAll('.net-check').forEach(c => {
+        if (c.dataset.net !== 'none') c.classList.remove('active');
+      });
+    } else {
+      document.querySelector('.net-check[data-net="none"]').classList.remove('active');
+    }
+    state.networks.add(net);
+  } else {
+    state.networks.delete(net);
+  }
+});
+
+// === FORM SUBMIT ===
+document.getElementById('bill-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const carrier = document.getElementById('carrier').value;
+  const monthlyTotal = parseFloat(document.getElementById('monthly-total').value) || 0;
+  const devicePayment = state.financing ? (parseFloat(document.getElementById('device-payment').value) || 0) : 0;
+  const deviceBalance = state.financing ? (parseFloat(document.getElementById('device-balance').value) || 0) : 0;
+
+  if (!carrier || !monthlyTotal) return;
+
+  const formData = {
+    carrier, monthlyTotal, devicePayment, deviceBalance,
+    serviceCost: monthlyTotal - devicePayment,
+    lines: state.lines,
+    lineUsage: [...state.lineUsage],
+    hotspot: state.hotspot,
+    international: state.international,
+    financing: state.financing,
+    networks: [...state.networks],
+  };
+
+  runParallelTasks(formData);
+});
+
+// === PARALLEL TASK RUNNER ===
+async function runParallelTasks(formData) {
+  const taskPanel = document.getElementById('task-panel');
+  const resultsSection = document.getElementById('results-section');
+  taskPanel.classList.add('visible');
+  resultsSection.classList.remove('visible');
+  taskPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  // Reset all tasks
+  document.querySelectorAll('.task-item').forEach(item => {
+    item.className = 'task-item queued';
+    item.querySelector('.task-bar-fill').style.width = '0%';
+    item.querySelector('.task-status').textContent = 'queued';
+    item.querySelector('.task-time').textContent = '—';
+  });
+
+  const tasks = document.querySelectorAll('.task-item');
+
+  function simulateTask(taskEl, durationMs) {
+    return new Promise(resolve => {
+      taskEl.className = 'task-item running';
+      taskEl.querySelector('.task-status').textContent = 'running';
+      taskEl.querySelector('.task-icon').textContent = '◉';
+      const fill = taskEl.querySelector('.task-bar-fill');
+      const timeEl = taskEl.querySelector('.task-time');
+      const start = Date.now();
+      const interval = setInterval(() => {
+        const elapsed = Date.now() - start;
+        const pct = Math.min((elapsed / durationMs) * 100, 100);
+        fill.style.width = pct + '%';
+        timeEl.textContent = (elapsed / 1000).toFixed(1) + 's';
+        if (elapsed >= durationMs) {
+          clearInterval(interval);
+          fill.style.width = '100%';
+          taskEl.className = 'task-item complete';
+          taskEl.querySelector('.task-status').textContent = 'complete';
+          taskEl.querySelector('.task-icon').textContent = '✓';
+          timeEl.textContent = (durationMs / 1000).toFixed(1) + 's';
+          resolve();
+        }
+      }, 50);
+    });
+  }
+
+  // Phase 1: Tasks 0, 1, 2 run in parallel
+  await Promise.all([
+    simulateTask(tasks[0], 1400 + Math.random() * 600),
+    simulateTask(tasks[1], 2200 + Math.random() * 800),
+    simulateTask(tasks[2], 2600 + Math.random() * 700),
+  ]);
+
+  // Phase 2: Task 3 depends on 0-2
+  await simulateTask(tasks[3], 1200 + Math.random() * 400);
+
+  // Phase 3: Task 4 depends on 3
+  await simulateTask(tasks[4], 900 + Math.random() * 300);
+
+  // Show results
+  showResults(formData);
+}
+
+// === RESULTS GENERATION ===
+function showResults(fd) {
+  const resultsSection = document.getElementById('results-section');
+  const resultsStats = document.getElementById('results-stats');
+  const cardsGrid = document.getElementById('plan-cards-grid');
+
+  const alts = getAlternatives(fd);
+  const best = alts.find(a => a.badge === 'best') || alts[0];
+  const monthlySave = Math.max(0, fd.serviceCost - best.price);
+  const annualSave = monthlySave * 12;
+
+  // Summary stats
+  resultsStats.innerHTML = `
+    <div class="stat-card">
+      <div class="stat-label">Current Plan</div>
+      <div class="stat-value">$${fd.serviceCost.toFixed(0)}</div>
+      <div class="stat-sub">${fd.carrier} · ${fd.lines} lines</div>
+    </div>
+    <div class="stat-card accent-card">
+      <div class="stat-label">Best Match</div>
+      <div class="stat-value" style="color:var(--accent-bright)">$${best.price}</div>
+      <div class="stat-sub">${best.carrier} ${best.planName}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Annual Savings</div>
+      <div class="stat-value green">$${annualSave}</div>
+      <div class="stat-sub">$${monthlySave}/mo savings</div>
+    </div>
+  `;
+
+  // Plan cards
+  cardsGrid.innerHTML = alts.map(plan => {
+    const badgeHtml = plan.badge === 'best'
+      ? `<div class="plan-card-badge">Best Match</div>`
+      : plan.badge === 'next'
+      ? `<div class="plan-card-badge">Next Best</div>`
+      : '';
+
+    const cardClass = plan.badge === 'best' ? 'best-match' : plan.badge === 'next' ? 'next-best' : '';
+
+    const carrierSlug = plan.carrier.toLowerCase().replace(/[^a-z]/g, '').replace('tmobile', 't-mobile');
+    const iconClass = getCarrierIconClass(plan.carrier);
+    const iconLetter = plan.carrier.charAt(0).toUpperCase();
+
+    const featuresHtml = plan.features.map(f => `<li>${f}</li>`).join('');
+
+    const incentivesHtml = plan.incentives.length > 0
+      ? `<div class="plan-incentives">${plan.incentives.map(inc => `
+          <div class="incentive-row">
+            <div class="incentive-icon">&#128241;</div>
+            <div class="incentive-text">${inc}</div>
+          </div>`).join('')}
+        </div>`
+      : '';
+
+    return `
+      <div class="plan-card ${cardClass}">
+        ${badgeHtml}
+        <div class="plan-card-body">
+          <div class="plan-carrier-row">
+            <div class="carrier-icon ${iconClass}">${iconLetter}</div>
+            <div class="carrier-info">
+              <div class="carrier-name">${plan.carrier}</div>
+              <div class="plan-name-label">${plan.planName}</div>
+            </div>
+          </div>
+          <div class="plan-price">
+            <span class="plan-price-amount">$${plan.price}</span><span class="plan-price-period">/mo/${fd.lines} lines</span>
+          </div>
+          <div class="plan-price-note">${plan.priceNote}</div>
+          <ul class="plan-features">${featuresHtml}</ul>
+          ${incentivesHtml}
+          <button class="plan-details-btn" onclick="alert('In production, this opens ${plan.carrier} ${plan.planName} details.')">View Details</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  resultsSection.classList.add('visible');
+  setTimeout(() => resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+}
+
+function getCarrierIconClass(carrier) {
+  const map = {
+    'Verizon': 'verizon', 'T-Mobile': 't-mobile', 'AT&T': 'att',
+    'Visible': 'visible', 'US Mobile': 'usmobile', 'Mint Mobile': 'mint',
+    'Cricket': 'cricket', 'Metro': 'metro',
+  };
+  return map[carrier] || 'default';
+}
+
+// === PLAN DATA GENERATORS ===
+function getAlternatives(fd) {
+  const n = fd.lines;
+  const heavy = fd.lineUsage.filter(u => u === 2).length;
+  const isVzPreferred = fd.networks.includes('verizon') || fd.carrier === 'Verizon';
+  const isTmoPreferred = fd.networks.includes('tmobile') || fd.carrier === 'T-Mobile';
+
+  const plans = [
+    {
+      carrier: 'Visible',
+      planName: 'Visible+ Premium',
+      price: (heavy > 0 ? 35 : 30) * n,
+      priceNote: 'Taxes & fees included',
+      badge: isVzPreferred && heavy > 0 ? 'best' : 'next',
+      features: [
+        '<strong>Data:</strong> Unlimited high-speed (never slow)',
+        `<strong>Hotspot:</strong> Unlimited at full speed`,
+        '<strong>Network:</strong> Verizon 5G & 4G LTE',
+        'International roaming in 45+ countries',
+      ],
+      incentives: [
+        'Get $30/line promo with code 5OFF5 (5-year lock)',
+      ],
+    },
+    {
+      carrier: 'T-Mobile',
+      planName: 'Better Value',
+      price: Math.round(140 + Math.max(0, n - 3) * 30),
+      priceNote: 'Taxes & fees are not included',
+      badge: isTmoPreferred && !isVzPreferred ? 'best' : '',
+      features: [
+        '<strong>Data:</strong> Unlimited high-speed (never slow)',
+        '<strong>Hotspot:</strong> 250GB high-speed, then unlimited at reduced speeds',
+        'Netflix Standard With Ads + 2 more perks',
+      ],
+      incentives: [
+        'Get up to $800 per line to pay off existing phone when you bring or buy a phone',
+      ],
+    },
+    {
+      carrier: 'T-Mobile',
+      planName: 'Experience More',
+      price: Math.round(140 + Math.max(0, n - 3) * 30),
+      priceNote: 'Taxes & fees are not included',
+      badge: '',
+      features: [
+        '<strong>Data:</strong> Unlimited high-speed (never slow)',
+        '<strong>Hotspot:</strong> 60GB high-speed, then unlimited at reduced speeds',
+        'Netflix Standard With Ads + 2 more perks',
+      ],
+      incentives: [
+        'Get up to $800 per line to pay off existing phone when you bring or buy a phone',
+      ],
+    },
+    {
+      carrier: 'Verizon',
+      planName: 'Unlimited Plus',
+      price: Math.round(55 * n * 0.95),
+      priceNote: `36-month plan offer · Taxes & fees not included`,
+      badge: '',
+      features: [
+        '<strong>Data:</strong> Unlimited high-speed (never slow)',
+        '<strong>Hotspot:</strong> 30GB high-speed, then unlimited at reduced speeds',
+      ],
+      incentives: [
+        'Get $200 when you switch and buy a phone (online only)',
+        'Get $360 per line when you bring your own phone',
+        'Get up to $800 per line to pay off existing phone (port-in required)',
+      ],
+    },
+    {
+      carrier: 'US Mobile',
+      planName: 'Unlimited Premium',
+      price: Math.round(32.5 * n),
+      priceNote: 'Taxes & fees included',
+      badge: '',
+      features: [
+        `<strong>Data:</strong> Unlimited high-speed on ${isVzPreferred ? 'Verizon' : 'T-Mobile'}`,
+        '<strong>Hotspot:</strong> 50GB high-speed',
+        'Choose Verizon or T-Mobile network',
+      ],
+      incentives: [
+        '$24.90/line when paid annually ($299/year)',
+      ],
+    },
+    {
+      carrier: 'Visible',
+      planName: 'Visible Basic',
+      price: 25 * n,
+      priceNote: 'Taxes & fees included',
+      badge: '',
+      features: [
+        '<strong>Data:</strong> Unlimited (may slow during congestion)',
+        '<strong>Hotspot:</strong> Unlimited at 5 Mbps cap',
+        '<strong>Network:</strong> Verizon 5G & 4G LTE',
+      ],
+      incentives: [],
+    },
+  ];
+
+  // Ensure exactly one 'best' and one 'next'
+  if (!plans.some(p => p.badge === 'best')) plans[0].badge = 'best';
+  if (!plans.some(p => p.badge === 'next')) {
+    const firstNonBest = plans.find(p => p.badge !== 'best');
+    if (firstNonBest) firstNonBest.badge = 'next';
+  }
+
+  // Sort: best first, then next, then by price
+  plans.sort((a, b) => {
+    if (a.badge === 'best') return -1;
+    if (b.badge === 'best') return 1;
+    if (a.badge === 'next') return -1;
+    if (b.badge === 'next') return 1;
+    return a.price - b.price;
+  });
+
+  return plans;
+}
+
+function bestAlt(fd) {
+  const alts = getAlternatives(fd);
+  return alts.find(a => a.badge === 'best') || alts[0];
+}
+</script>
+</body>
+</html>

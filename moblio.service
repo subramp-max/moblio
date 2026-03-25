@@ -1,0 +1,17 @@
+[Unit]
+Description=Moblio Always-On Agent
+After=network.target
+
+[Service]
+Type=simple
+User=moblio
+Group=moblio
+WorkingDirectory=/opt/moblio
+ExecStart=/opt/moblio/venv/bin/python server.py
+Restart=always
+RestartSec=5
+Environment=PYTHONUNBUFFERED=1
+EnvironmentFile=/opt/moblio/.env
+
+[Install]
+WantedBy=multi-user.target
